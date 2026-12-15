@@ -11,7 +11,7 @@ import { T } from "../lib/words.ts"
 import { S, hubNow, moving, recordDays, type Hit } from "../state.ts"
 import type { Node } from "../types.ts"
 import { collector, short, type Add, type Circles } from "./add.ts"
-import { CJK, HALF, MONO, TAU, env, polar, reconcile, type Mode } from "./engine.ts"
+import { CJK, HALF, MONO, TAU, env, polar, reconcile, textWidth, type Mode } from "./engine.ts"
 import { nodeCorners, node } from "./node.ts"
 import { angles, fleetDays, flowNow, isLost, renewals, site, siteCircles, upPct, type Place } from "./site.ts"
 
@@ -80,6 +80,13 @@ function compose() {
     A(`halo.${i}`, "circle", { c: t.c, r: t.s / Math.SQRT2, start: -HALF, spin: ((i % 2 ? -1 : 1) * TAU) / 1100 }, { at: t.at + 0.7, dur: 1.6, a: 0.13, w: 0.6, dash: [1, 6] })
   })
 
+  // Keep the sheet and selection, but don't present the last snapshot as live.
+  if (S.error) {
+    const c = C.site, str = T[S.error]
+    A("hub.ring", "circle", { c, r: c.r, start: -HALF }, { a: 0.45, w: 1 })
+    A("hub.status", "text", { x: c.x - textWidth(str, 14, 0) / 2, y: c.y, str, size: 14 }, { a: 0.95 })
+    return list
+  }
   if (F) {
     node(A, C, F, place)
     nodeCorners(A, C.core, F)
@@ -155,6 +162,8 @@ const nodeCols = (n: Node) => {
 
 /** What is at a point of the window, in the drawing shown now. */
 export function hit(x: number, y: number): Hit | null {
+  const c0 = C.site
+  if (!c0 || S.error) return null
   const F = S.sel != null
   let best: number | null = null, bd = 13
   for (const [id, p] of place) {
@@ -173,7 +182,7 @@ export function hit(x: number, y: number): Hit | null {
     }
     return null
   }
-  const c0 = C.site, d0 = c0 ? Math.hypot(x - c0.x, y - c0.y) : Infinity
+  const d0 = Math.hypot(x - c0.x, y - c0.y)
   if (d0 > c0.r * 0.8 && d0 < c0.r * 1.02) {
     const a = Math.atan2(y - c0.y, x - c0.x)
     for (const [i, [a0, a1]] of spans.entries()) {

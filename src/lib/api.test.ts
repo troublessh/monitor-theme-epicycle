@@ -1,7 +1,7 @@
 import { feed } from "./api.ts"
 import { done, eq } from "./test.ts"
 
-// Drive the feed's three timers directly. A stalled handshake may take just
+// Drive the feed's timers directly. A stalled handshake may take just
 // as long to close, so the socket does not emit a close event on its own.
 const timers = new Map<number, () => void>()
 const schedule = (fn: () => void, ms: number) => { timers.set(ms, fn); return ms }
@@ -43,4 +43,18 @@ reads[1]?.(new Response(null, { status: 503 }))
 await flush()
 eq(seen, ["live"], "neither the initial request nor a poll can replace a live frame")
 eq(timers.has(5_000), false, "a valid frame stops polling")
+
+// A silent socket and a hanging poll must not keep the last frame on screen.
+timers.get(10_000)?.()
+timers.get(5_000)?.()
+timers.get(20_000)?.()
+eq(seen, ["live", 0], "no fresh snapshot reports a lost connection")
+reads[2](Response.json({ nodes: ["recovered"] }))
+await flush()
+eq(seen, ["live", 0, "recovered"], "a successful poll restores the live feed")
+timers.get(5_000)?.()
+reads[3](new Response(null, { status: 401 }))
+await flush()
+timers.get(20_000)?.()
+eq(seen.at(-1), 401, "a timeout does not overwrite a private page")
 done("api")

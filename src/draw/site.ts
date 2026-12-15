@@ -69,7 +69,7 @@ export function site(A: Add, C: Circles, place: Map<number, Place>, spans: [numb
   }
   A("seal.s", "sigil", { sig: SITE_SIGIL, c, rad: c.r * 0.34, rot: -HALF }, { at: b + 3.8, dur: 3, a: 0.85, w: 0.9 })
   A(`name.s.${S.site}`, "arctext", { c, r: c.r * 1.085, mid: -HALF, str: S.site.toUpperCase(), size: 13, sp: 0.9, weight: 400 }, { at: b + 4.4, dur: words(S.site, 0.09), a: 0.92 })
-  const state = S.error === "private" ? T.private : S.error === "down" ? T.down : !S.ready ? T.connecting : `${up} / ${N}`
+  const state = S.ready ? `${up} / ${N}` : T.connecting
   A(`count.${state}`, "arctext", { c, r: c.r * 1.085, mid: HALF, str: state, size: 11.5, sp: 0.2 }, { at: b + 4.8, dur: words(state), a: 0.75 })
   // a node lost after reporting keeps its name written beside it
   for (const n of S.order) if (lost(n)) {

@@ -61,14 +61,28 @@ const SILENT = 10_000 // a socket that has pushed nothing for this long is dead
  */
 export function feed(onNodes: (raw: unknown[]) => void, onError: (e: ApiError) => void) {
   let socket: WebSocket | null = null
-  let poll = 0, retry = 0, silent = 0
+  let poll = 0, retry = 0, silent = 0, stale = 0
   let epoch = 0
 
+  // Allow time for a silent socket to fall back to polling. A poll can itself
+  // hang through several HTTP retries, well past the useful life of a snapshot.
+  const watch = () => {
+    clearTimeout(stale)
+    stale = window.setTimeout(() => onError(new ApiError(0, T.offline)), SILENT + 2 * POLL)
+  }
+  const publish = (nodes: unknown[]) => {
+    watch()
+    onNodes(nodes)
+  }
   const fetchOnce = () => {
     const started = epoch
     api<{ nodes: unknown[] }>("/nodes")
-      .then((d) => { if (started === epoch) onNodes(d.nodes) })
-      .catch((e: ApiError) => { if (started === epoch) onError(e) })
+      .then((d) => { if (started === epoch) publish(d.nodes) })
+      .catch((e: ApiError) => {
+        if (started !== epoch) return
+        clearTimeout(stale)
+        onError(e)
+      })
   }
   const startPoll = () => { if (!poll) poll = window.setInterval(fetchOnce, POLL) }
   const stopPoll = () => {
@@ -109,7 +123,7 @@ export function feed(onNodes: (raw: unknown[]) => void, onError: (e: ApiError) =
           if (socket !== s || s.readyState !== WebSocket.OPEN) return // closed while unpacking
           const d = JSON.parse(text) as { nodes?: unknown[] }
           if (!Array.isArray(d.nodes)) return
-          onNodes(d.nodes)
+          publish(d.nodes)
           stopPoll()
           quiet() // only a frame that unpacks counts as the socket being alive
         })
@@ -121,11 +135,13 @@ export function feed(onNodes: (raw: unknown[]) => void, onError: (e: ApiError) =
     stopPoll()
     clearTimeout(retry)
     clearTimeout(silent)
+    clearTimeout(stale)
     const s = socket
     socket = null
     s?.close()
   }
   const start = () => {
+    watch()
     fetchOnce()
     connect()
   }
