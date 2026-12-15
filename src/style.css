@@ -1,0 +1,27 @@
+/* The page is one canvas; the HTML is only the corner's two controls. */
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url(./assets/fonts/jetbrains-mono-latin-300-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(./assets/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url(./assets/fonts/jetbrains-mono-greek-300-normal.woff2) format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(./assets/fonts/jetbrains-mono-greek-400-normal.woff2) format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+
+:root { --ground: #080808; --ink: #ecebe6; color-scheme: dark; }
+:root[data-theme="light"] { --ground: #f1efea; --ink: #161614; color-scheme: light; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+body.hand canvas { cursor: pointer; }
+
+.corner {
+  position: fixed; top: max(4px, env(safe-area-inset-top)); right: max(4px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 2px; color: var(--ink);
+  font: 300 10px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em;
+}
+.corner > * { opacity: .3; transition: opacity .4s; }
+.corner > *:hover, .corner > *:focus-visible { opacity: .9; }
+.sign { color: inherit; text-decoration: none; padding: 8px 6px; }
+.look { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.look svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.1; overflow: visible; }
+.look path { fill: currentColor; stroke: none; }
+:focus-visible { outline: 1px dashed currentColor; outline-offset: 2px; }
+@media (max-width: 600px) { .sign { display: none; } }
