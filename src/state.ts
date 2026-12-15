@@ -9,7 +9,7 @@ import type { History, MetricRow, Node } from "./types.ts"
 
 export type Beat = { t: number; v: Map<number, number> }
 /** What is under the pointer: a node's point, a group's arc, a day, a circle. */
-export type Hit = { kind: string; key: string; id?: number; d?: number; g?: number }
+export type Hit = { kind: string; key: string; id?: number; d?: number; g?: number; hour?: number }
 
 export const S = {
   nodes: [] as Node[],

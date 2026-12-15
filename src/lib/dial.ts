@@ -16,6 +16,24 @@ export function midnightOf(ts: number) {
 }
 
 export type DialPoint = { ts: number; a: number; b: number }
+export type DialDay = { pts: DialPoint[]; step: number }
+
+/** The latest hour at this tick. Only time covered by reported buckets counts. */
+export function dialHour(day: DialDay | null, hour: number, now: number) {
+  let ts = midnightOf(now) + hour * 3600
+  if (ts > now) ts -= 86400
+  const end = Math.min(ts + 3600, now)
+  let down = 0, up = 0, seconds = 0
+  if (day) for (const p of day.pts) {
+    const overlap = Math.min(p.ts + day.step, end) - Math.max(p.ts, ts)
+    if (overlap <= 0) continue
+    down += p.a * overlap
+    up += p.b * overlap
+    seconds += overlap
+  }
+  return { ts, rates: seconds ? { down: down / seconds, up: up / seconds } : null }
+}
+
 export type DialSeg = {
   /** Angles of the two ends; the later can pass 2π where a segment crosses midnight. */
   a0: number; a1: number

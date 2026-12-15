@@ -1,9 +1,9 @@
 // The site, drawn in six circles: the great one with every node as a point and
 // the star they make, the day of traffic on a dial, the days on record, the
 // load, the year of renewals, and the last minute of pushes.
-import { dialSegments, spans, type DialPoint } from "../lib/dial.ts"
+import { dialHour, dialSegments, spans, type DialDay } from "../lib/dial.ts"
 import { sumFlux } from "../lib/flux.ts"
-import { pct, rate } from "../lib/format.ts"
+import { day as dayName, hhmm, pct, rate } from "../lib/format.ts"
 import { daily } from "../lib/record.ts"
 import { SITE_SIGIL, starStep } from "../lib/sigil.ts"
 import { MONTH_INITIALS, T } from "../lib/words.ts"
@@ -81,7 +81,7 @@ export function site(A: Add, C: Circles, place: Map<number, Place>, spans: [numb
 }
 
 /** The fleet's last day, from the record's buckets, every node summed. */
-function fleetDay(): { pts: DialPoint[]; step: number } | null {
+function fleetDay(): DialDay | null {
   const records = [...S.record.values()], step = records[0]?.digest.step
   if (!step || !S.config.show_history) return null
   const now = hubNow()
@@ -90,7 +90,7 @@ function fleetDay(): { pts: DialPoint[]; step: number } | null {
 }
 
 /** A day of traffic on a dial: in outward and out inward from a base circle, the hand at now. */
-export function dial(A: Add, c: Circle, b: number, day: { pts: DialPoint[]; step: number } | null, pre: string, inner = 0.5) {
+export function dial(A: Add, c: Circle, b: number, day: DialDay | null, pre: string, inner = 0.5) {
   const base = c.r * 0.78, amp = c.r * 0.17
   A(`${pre}.pivot`, "dot", { x: c.x, y: c.y, r: 1.3 }, { at: b, dur: 0.25, a: 0.8 })
   A(`${pre}.outer`, "circle", { c, r: c.r, start: -HALF }, { at: b + 0.05, dur: 1, a: 0.82, w: 0.95, aid: true })
@@ -107,6 +107,21 @@ export function dial(A: Add, c: Circle, b: number, day: { pts: DialPoint[]; step
     }, { at: b + 1 + (i / Math.max(1, segs.length)) * 1.6, dur: 0.05, a: s.past ? 0.26 : 0.8, lin: true }))
   }
   A(`${pre}.hand`, "hand", { c, r0: c.r * inner, r1: c.r * 1.04 }, { at: b + 2.5, dur: 0.35, a: 0.7, w: 0.8 })
+}
+
+/** The centre reads live traffic. Further out, follow the nearest hour tick. */
+function dialReading(A: Add, c: Circle, day: DialDay | null, hour?: number) {
+  let str: string
+  if (hour == null) {
+    str = flowNow(S.order).join("   ")
+  } else {
+    const { ts, rates } = dialHour(day, hour, hubNow())
+    const when = ts * 1000, a = -HALF + (hour / 24) * TAU
+    const [x0, y0] = polar(c, c.r * 0.3, a), [x1, y1] = polar(c, c.r * 1.02, a)
+    A(`hv.dial.line.${hour}`, "line", { x0, y0, x1, y1 }, { dur: 0.25, a: 0.5, w: 0.6 })
+    str = `${dayName(when)} ${hhmm(when)}   ${rates ? `↓ ${rate(rates.down)}   ↑ ${rate(rates.up)}` : T.noData}`
+  }
+  A("hv.dial", "arctext", { c, r: c.r * 1.17, mid: HALF, str, size: 9.5, sp: 0.06 }, { at: 0.1, dur: 0.3, a: 0.85 })
 }
 
 /** Thirty days (or as many as the hub keeps): a day that lost time reaches inward. */
@@ -157,7 +172,9 @@ export function fleetDays(): { cols: (number | null)[]; up: number | null } | nu
 export const upPct = (u: number | null) => (u == null ? "—" : u >= 0.99995 ? "100%" : `${(u * 100).toFixed(2)}%`)
 
 export function siteCircles(A: Add, C: Circles) {
-  dial(A, C.dial, C.dial.at, fleetDay(), "c1")
+  const day = fleetDay()
+  dial(A, C.dial, C.dial.at, day, "c1")
+  if (S.hover?.kind === "dial") dialReading(A, C.dial, day, S.hover.hour)
   const fd = fleetDays()
   days(A, C.days, C.days.at, fd?.cols ?? [], 0.995, "c2")
   if (fd && S.hover?.kind !== "days") {
@@ -166,7 +183,8 @@ export function siteCircles(A: Add, C: Circles) {
   }
   load(A, C.load)
   renew(A, C.renew)
-  beat(A, C.beat, null)
+  // Reserve room above and below the minute hand for the two curved readings.
+  beat(A, { ...C.beat, r: C.beat.r * 0.85 }, null)
 }
 
 /** The load of the nodes reporting: three angles, cpu, memory and disk, following each push. */
@@ -230,7 +248,7 @@ export function beat(A: Add, c: Circle, id: number | null) {
 export function flowNow(nodes: Node[]) {
   let rx = 0, tx = 0
   for (const n of nodes) if (n.online && n.metrics) { rx += n.metrics.net_rx; tx += n.metrics.net_tx }
-  return `↓ ${rate(rx)}   ↑ ${rate(tx)}`
+  return [`↓ ${rate(rx)}`, `↑ ${rate(tx)}`]
 }
 
 export const isLost = lost

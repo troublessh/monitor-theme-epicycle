@@ -128,11 +128,13 @@ function hovered(A: Add, F: Node | null) {
       A(`hv.t.${n.id}`, "text", { x: tx, y: y1 - 7, str: short(n.name, 24), align: al, font: CJK, size: 12, weight: 400 }, { at: 0.35, dur: 0.3, a: 0.95 })
     }
     const m = n.metrics
-    const s = n.online && m ? `${T.cpu} ${Math.round(m.cpu)}%  ${T.mem} ${Math.round((100 * m.mem_used) / (m.mem_total || 1))}%  ${flowNow([n])}` : n.public_remark || ""
+    const s = n.online && m ? `${T.cpu} ${Math.round(m.cpu)}%  ${T.mem} ${Math.round((100 * m.mem_used) / (m.mem_total || 1))}%  ${flowNow([n]).join("   ")}` : n.public_remark || ""
     if (s) A(`hv.m.${n.id}`, "text", { x: tx, y: named ? y1 + 9 : y1 + 16, str: short(s, 60), align: al, size: 10 }, { at: 0.5, dur: 0.35, a: 0.7 })
-  } else if (h.kind === "dial" || h.kind === "beat") {
-    const c = C[h.kind], s = flowNow(S.order)
-    A(`hv.${h.kind}`, "arctext", { c, r: c.r * (h.kind === "dial" ? 1.17 : 1.13), mid: HALF, str: s, size: 9.5, sp: 0.06 }, { at: 0, dur: 0.35, a: 0.85 })
+  } else if (h.kind === "beat") {
+    const c = C.beat
+    flowNow(S.order).forEach((str, i) => {
+      A(`hv.beat.${i}`, "arctext", { c, r: c.r * 1.06, mid: i ? HALF : -HALF, str, size: 8.5, sp: 0.06 }, { dur: 0.35, a: 0.85 })
+    })
   } else if ((h.kind === "days" || h.kind === "ndays") && h.d != null) {
     const c = C[h.kind], n = recordDays(), d = h.d, a = -HALF + ((d + 0.5) / n) * TAU
     const cols = F ? nodeCols(F) : fleetDays()?.cols ?? []
@@ -196,6 +198,10 @@ export function hit(x: number, y: number): Hit | null {
     const c = C[role]
     if (!c || !inside(c)) continue
     const a = angle(c)
+    if (role === "dial" && S.config.show_history && !inside(c, 0.3)) {
+      const hour = Math.round((a / TAU) * 24) % 24
+      return { kind: role, hour, key: `hour${hour}` }
+    }
     if (role === "days") { const d = Math.floor((a / TAU) * recordDays()); return { kind: "days", d, key: `d${d}` } }
     if (role === "renew") {
       let id: number | undefined, bd2 = 0.25
