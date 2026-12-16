@@ -31,7 +31,7 @@ jobs:
       # The archive is an installable theme directory: dist/ beside theme.json,
       # with preview.png as the panel's thumbnail, licenses for the code and
       # bundled fonts. The hub checks the gzip trailer on install.
-      - run: tar czf theme.tar.gz dist theme.json preview.png LICENSE src/assets/fonts/OFL.txt && gzip -t theme.tar.gz
+      - run: tar --numeric-owner --owner=0 --group=0 -czf theme.tar.gz dist theme.json preview.png LICENSE src/assets/fonts/OFL.txt && gzip -t theme.tar.gz
       - run: sha256sum theme.tar.gz | cut -d' ' -f1 | tee theme.tar.gz.sha256
 
       # A manual dispatch builds and packages without publishing.
