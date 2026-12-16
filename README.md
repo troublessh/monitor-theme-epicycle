@@ -38,7 +38,7 @@
 
 ## 安装
 
-在 hub 面板的「主题」页，把本仓库地址粘进去，点「从 GitHub 安装」（hub 1.3.2 起支持）。也可以下载 release 里的 `theme.tar.gz`，解开后放进 hub 的 `--themes` 目录下的 `epicycle/`。
+下载 release 里的 `monitor-theme-epicycle-v<版本>-komari.zip`，在 Komari 后台「主题」页导入 zip 即可。本 fork 的数据层已适配 Komari 的 rpc2 接口。
 
 ## 设置
 
