@@ -1,0 +1,66 @@
+{
+  "name": "Epicycle",
+  "short": "epicycle",
+  "description": "黑白的几何作图：整屏是一张切成正方形的黄金矩形，每个方块里一个圆，用圆规和直尺一笔笔画出站点和节点，画完后画它的那只手继续转",
+  "version": "0.1.0",
+  "author": "Karal23",
+  "url": "https://github.com/Karal23/monitor-theme-epicycle",
+  "configuration": {
+    "name": "Epicycle",
+    "type": "managed",
+    "data": [
+      {
+        "name": "画面",
+        "type": "title"
+      },
+      {
+        "key": "appearance",
+        "name": "外观",
+        "type": "select",
+        "default": "dark",
+        "options": "dark,light,auto",
+        "help": "访客在页面右上角自己切换过的，以访客的选择为准"
+      },
+      {
+        "key": "drawing",
+        "name": "开场作图",
+        "type": "select",
+        "default": "full",
+        "options": "full,brisk,none",
+        "help": "只影响打开页面的那一次；之后数据变化、点进节点时的擦除和重画照常"
+      },
+      {
+        "key": "ambient",
+        "name": "持续动效",
+        "type": "boolean",
+        "default": true,
+        "help": "画完之后继续走的笔、慢慢转的刻度环、螺线上的光和呼吸的圆圈。关掉后成图静止，数据照常实时更新。访客系统开了「减少动态效果」时也会静止"
+      },
+      {
+        "name": "内容",
+        "type": "title"
+      },
+      {
+        "key": "notice",
+        "name": "公告",
+        "type": "text",
+        "default": "",
+        "help": "沿站点大圆右下角的弧线写出，纯文本，最多显示 48 个字，留空不显示"
+      },
+      {
+        "key": "show_history",
+        "name": "显示历史",
+        "type": "boolean",
+        "default": true,
+        "help": "站点的 24 小时流量表盘和每天在线，以及节点的每天在线。关掉后不会为它们请求历史；节点页的 24 小时流量和延迟照常读取"
+      },
+      {
+        "key": "show_price",
+        "name": "显示价格",
+        "type": "boolean",
+        "default": true,
+        "help": "节点页里悬停计费周期的圆时显示价格"
+      }
+    ]
+  }
+}

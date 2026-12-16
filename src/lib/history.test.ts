@@ -1,23 +1,23 @@
 import { cached, history } from "./history.ts"
+import { rememberNode } from "./api.ts"
+for (const id of [1,2,3,4,5,6,11,12,13,14,15,50,60,99]) rememberNode(id, `u-${id}`)
 import { done, eq } from "./test.ts"
 
 // A stand-in hub: answers after a moment, counts what is in flight, refuses on request.
 let inFlight = 0, most = 0, calls = 0
 const order: string[] = []
 let refuse = 0
-globalThis.fetch = (async (input: string | URL | Request) => {
-  const url = String(input)
-  calls++
-  order.push(url.replace(/.*nodes\/(\d+)\/metrics\?hours=(\d+).*/, "$1@$2"))
-  inFlight++
-  most = Math.max(most, inFlight)
+globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+  const body = JSON.parse(String(init?.body ?? "{}"))
+  const isLoad = body.params?.type === "load"
+  if (isLoad) { calls++; order.push(`${String(body.params?.uuid).slice(2)}@${body.params?.hours}`); inFlight++; most = Math.max(most, inFlight) }
   await new Promise((r) => setTimeout(r, 20))
-  inFlight--
-  if (refuse > 0) {
+  if (isLoad) inFlight--
+  if (isLoad && refuse > 0) {
     refuse--
     return new Response("查询历史的请求太多，稍后再试", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } })
   }
-  return new Response(JSON.stringify({ metrics: [], ping: [], probes: {}, loss: {}, step: 60 }), { headers: { "content-type": "application/json" } })
+  return Response.json({ jsonrpc: "2.0", id: body.id, result: { count: 0, records: { [body.params.uuid]: [] }, tasks: [] } })
 }) as typeof fetch
 
 // Six at once from the page: never more than two at the hub.
