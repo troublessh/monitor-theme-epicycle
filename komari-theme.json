@@ -2,7 +2,7 @@
   "name": "Epicycle",
   "short": "epicycle",
   "description": "黑白的几何作图：整屏是一张切成正方形的黄金矩形，每个方块里一个圆，用圆规和直尺一笔笔画出站点和节点，画完后画它的那只手继续转",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Karal23",
   "url": "https://github.com/Karal23/monitor-theme-epicycle",
   "configuration": {
